@@ -1,0 +1,80 @@
+import random
+
+def log_transaction(func):
+    def wrapper(self, amount):
+        print(f"\n დასაწყისი: {func.__name__}-")
+        print(f" მპლობელი: {self.owner} (ID: {self.account_id}) ")
+        print(f"ტრანზაქციის თანხა: ${amount}")
+
+        result=func(self,amount)
+
+        print(f"ოპერაცია დასრულდა, ახალი ბალანსი: ${self.initial_balance}")
+
+        return result
+    return wrapper
+
+
+class BankAccount:
+    def __init__(self, owner, account_id, initial_balance):
+        self.owner=owner
+        self.account_id=account_id
+        self.initial_balance=initial_balance
+
+
+    @log_transaction
+    def deposit(self, amount):
+        if amount<=0:
+            print("გაფრთხილება: შესატანი თანხა უნდა იყოს დადებითი!")
+            return
+        if amount>100:
+            bonus=amount*0.05
+            self.initial_balance+=(amount+bonus)
+            print(f"ბონუსი დაგერიცხათ:  ${bonus}")
+        
+        else:
+            self.initial_balance+=amount
+
+
+    @log_transaction
+    def withdraw(self,amount):
+        if amount<=0:
+            print("გაფრთხილება: მოსახსნელი თანხა უნდა იყოს დადებითი!")
+            return
+        self.initial_balance-=amount
+
+        if self.initial_balance<0:
+            self.initial_balance-=10
+            print("გაფრთხილება: ბალანსი უარყოფითია! ჩამოგეჭრათ ჯარიმა $10")
+
+    def show_balance(self):
+        print(f"\nანგარიშის მფლობელი: {self.owner}")
+        print(f"ID: {self.account_id}")
+        print(f"მიმდინარე ნაშთი: ${self.initial_balance}")
+    
+
+def account_generator(names):
+    account_id_counter=1
+    for name in names:
+        initial_balance=random.randint(50,200)
+        yield BankAccount(name, account_id_counter, initial_balance)
+        account_id_counter+=1
+
+owners=["ana", "lana", "tiko"]
+accounts=account_generator(owners)
+
+for acc in accounts:
+    acc.show_balance()
+
+    if acc.owner=="ana":
+        acc.deposit(150)
+    elif acc.owner=="lana":
+        acc.withdraw(250)
+
+
+
+
+
+
+
+
+
